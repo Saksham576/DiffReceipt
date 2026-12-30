@@ -93,6 +93,30 @@ test('payment files are flagged in camelCase and separated names, unrelated name
   for (const name of ['src/RepaymentPlan.java', 'src/paymentless.ts', 'src/UserService.java', 'src/invoicing.py'])
     assert.ok(!billing(name), name)
 })
+test('key files and secret folders are flagged, similar names are not', () => {
+  const secret = (name) => parsePatch(patch(name))[0].signals.some((s) => s.key === 'secrets')
+  for (const name of [
+    'server.key',
+    'certs/live/server.PEM',
+    'a.p12',
+    '.env',
+    'x/.env.local',
+    'config/secrets/a.js',
+    'secret.yml',
+    'credentials.json',
+  ])
+    assert.ok(secret(name), name)
+  for (const name of ['src/key.js', 'a.pem.md', 'keys/readme.md', 'environment.ts', 'src/secretary.js'])
+    assert.ok(!secret(name), name)
+})
+test('a very long path cannot make a review slow', () => {
+  for (const part of ['/a', '/requirements', '/.env', '_a', 'aA']) {
+    const start = process.hrtime.bigint()
+    assert.throws(() => parsePatch(patch('x' + part.repeat(150000))), /too long/)
+    assert.equal(parsePatch(patch('x' + part.repeat(4000 / part.length))).length, 1)
+    assert.ok(process.hrtime.bigint() - start < 2_000_000_000n, part)
+  }
+})
 test('HTML and Markdown keep untrusted paths and intent inert and omit source', async () => {
   const p = await review({
     patch: patch('a<img src=x onerror=1>.js', 'const password = "sensitiveFakeValue"'),

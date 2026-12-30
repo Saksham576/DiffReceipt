@@ -1,1 +1,1 @@
-{"name":"diffreceipt-build","private":true,"version":"0.1.0","dependencies":{"@vscode/test-electron":"4.0.0","@vscode/vsce":"4.1.1","jsdom":"26.1.0"}}
+{"name":"diffreceipt-build","private":true,"version":"0.1.0","dependencies":{"@vscode/test-electron":"4.0.0","@vscode/vsce":"4.1.1","jsdom":"31.3.0"},"overrides":{"@vscode/vsce":{"minimatch":"11.0.31"}}}
